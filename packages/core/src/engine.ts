@@ -122,3 +122,17 @@ export function applyTasks(prev: GameState, tasks: Task[], now: Date): ApplyResu
 
   return { state: next, profile: after, events };
 }
+
+const diffRank = { trivial: 0, easy: 1, medium: 2, hard: 3, epic: 4 } as const;
+
+/** Open tasks for widgets: overdue/due-today first, then by due date, then hardest first. */
+export function topTasks(tasks: Task[], today: string, n = 3): Task[] {
+  return tasks
+    .filter((t) => !t.completedAt && !t.deleted)
+    .sort((a, b) => {
+      const da = a.dueDate ?? '9999-12-31', db = b.dueDate ?? '9999-12-31';
+      const ua = da <= today ? 0 : 1, ub = db <= today ? 0 : 1;
+      return ua - ub || da.localeCompare(db) || diffRank[b.difficulty] - diffRank[a.difficulty];
+    })
+    .slice(0, n);
+}

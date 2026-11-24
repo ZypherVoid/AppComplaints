@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "QuestLog",
+    "slug": "questlog",
+    "scheme": "questlog",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B0B14",
+    "ios": {
+      "bundleIdentifier": "app.questlog",
+      "supportsTablet": true,
+      "entitlements": {
+        "com.apple.security.application-groups": ["group.app.questlog"]
+      }
+    },
+    "android": {
+      "package": "app.questlog",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B0B14",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-audio",
+      "expo-font",
+      ["expo-notifications", { "color": "#FF9F43" }],
+      "@bacons/apple-targets"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

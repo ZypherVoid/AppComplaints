@@ -1,0 +1,16 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <receiver android:name="expo.modules.questlogwidget.SmallWidgetReceiver" android:exported="true" android:label="QuestLog · Level">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/questlog_widget_small" />
+    </receiver>
+    <receiver android:name="expo.modules.questlogwidget.MediumWidgetReceiver" android:exported="true" android:label="QuestLog · Today">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/questlog_widget_medium" />
+    </receiver>
+  </application>
+</manifest>

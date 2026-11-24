@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ACHIEVEMENTS, applyTasks, completeTask, createTask, deriveProfile, evaluateQuest,
-  generateDailyQuests, isCritical, uncompleteTask, type GameState, type Task,
+  generateDailyQuests, isCritical, topTasks, uncompleteTask, type GameState, type Task,
 } from '../src';
 
 // Find ids that do / don't crit so tests are deterministic.
@@ -85,5 +85,22 @@ describe('engine', () => {
   it('has at least 30 unique achievements', () => {
     expect(ACHIEVEMENTS.length).toBeGreaterThanOrEqual(30);
     expect(new Set(ACHIEVEMENTS.map((a) => a.key)).size).toBe(ACHIEVEMENTS.length);
+  });
+});
+
+describe('topTasks', () => {
+  it('prioritises due/overdue, then due date, then difficulty', () => {
+    const mk = (id: string, difficulty: any, dueDate: string | null, done = false) => ({
+      ...createTask({ id, title: id, difficulty, dueDate }, at(8)),
+      completedAt: done ? at(9).toISOString() : null,
+    });
+    const tasks = [
+      mk('later-epic', 'epic', '2026-12-01'),
+      mk('nodue-hard', 'hard', null),
+      mk('today-easy', 'easy', '2026-11-24'),
+      mk('overdue-trivial', 'trivial', '2026-11-20'),
+      mk('done', 'epic', '2026-11-24', true),
+    ];
+    expect(topTasks(tasks, '2026-11-24').map((t) => t.id)).toEqual(['overdue-trivial', 'today-easy', 'later-epic']);
   });
 });
