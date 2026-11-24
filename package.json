@@ -1,0 +1,15 @@
+{
+  "name": "questlog",
+  "private": true,
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "test": "npm run test -w @questlog/core",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "web": "npm run web -w @questlog/app",
+    "ios": "npm run ios -w @questlog/app",
+    "android": "npm run android -w @questlog/app",
+    "build:web": "npm run build:web -w @questlog/app",
+    "desktop": "npm run dev -w @questlog/desktop",
+    "build:desktop": "npm run build -w @questlog/desktop"
+  }
+}
