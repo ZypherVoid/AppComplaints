@@ -38,7 +38,7 @@ export default function TaskScreen() {
     setEstimating(true);
     const r = await estimateDifficulty(title.trim());
     setDifficulty(r.difficulty);
-    setAiNote(r.source === 'ai' ? `AI suggests ${r.difficulty.toUpperCase()} — change it if you disagree.` : `Offline guess: ${r.difficulty.toUpperCase()}.`);
+    setAiNote(r.source === 'ai' ? `AI suggests ${r.difficulty.toUpperCase()} — change it if you disagree.` : `Offline guess: ${r.difficulty.toUpperCase()}. AI unavailable: ${r.reason}`);
     setEstimating(false);
   };
 
