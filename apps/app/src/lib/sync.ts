@@ -108,6 +108,8 @@ function throwIf(res: { error: any }) {
   if (res.error) throw res.error;
 }
 
+const hasRow = (r: any) => !!r && typeof r === 'object' && 'id' in r;
+
 let channel: RealtimeChannel | null = null;
 
 /** Live updates from other devices. */
@@ -120,8 +122,9 @@ export function subscribeRealtime(userId: string | null) {
   const filter = `user_id=eq.${userId}`;
   channel = supabase
     .channel(`user-${userId}`)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks', filter }, (p) => p.new && merge({ tasks: [rowToTask(p.new)] }))
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'daily_quests', filter }, (p) => p.new && merge({ quests: [rowToQuest(p.new)] }))
+    // DELETE events carry an empty `new` record, so only react to inserts/updates.
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks', filter }, (p) => hasRow(p.new) && merge({ tasks: [rowToTask(p.new)] }))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'daily_quests', filter }, (p) => hasRow(p.new) && merge({ quests: [rowToQuest(p.new)] }))
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'achievements', filter }, (p) => merge({ achievements: [rowToAch(p.new)] }))
     .subscribe();
 }

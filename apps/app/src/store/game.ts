@@ -43,11 +43,23 @@ interface Store extends GameState {
 
 const uniq = (a: string[]) => [...new Set(a)];
 
+/** Drops records without an id/title and fills missing timestamps, so one bad row can't crash the UI. */
+export function cleanTasks(tasks: Task[]): Task[] {
+  const now = new Date().toISOString();
+  return (tasks ?? [])
+    .filter((t) => t && typeof t.id === 'string' && typeof t.title === 'string')
+    .map((t) => {
+      const createdAt = t.createdAt ?? t.updatedAt ?? t.completedAt ?? now;
+      return { ...t, createdAt, updatedAt: t.updatedAt ?? createdAt, difficulty: t.difficulty ?? 'easy', xpValue: t.xpValue ?? 10 };
+    });
+}
+
 export const useGame = create<Store>()(
   persist(
     (set, get) => {
       /** Run the game engine over a new task list and queue the resulting events. */
-      const commit = (tasks: Task[], changedTaskIds: string[] = []) => {
+      const commit = (rawTasks: Task[], changedTaskIds: string[] = []) => {
+        const tasks = cleanTasks(rawTasks);
         const s = get();
         const prevAch = new Set(s.achievements.map((a) => a.key));
         const res = applyTasks(s, tasks, new Date());
@@ -143,7 +155,7 @@ export const useGame = create<Store>()(
         mergeRemote({ tasks = [], quests = [], achievements = [] }) {
           const s = get();
           const byId = new Map(s.tasks.map((t) => [t.id, t]));
-          for (const r of tasks) {
+          for (const r of cleanTasks(tasks)) {
             const l = byId.get(r.id);
             if (!l || r.updatedAt > l.updatedAt) byId.set(r.id, r);
           }
@@ -185,6 +197,8 @@ export const useGame = create<Store>()(
       name: 'questlog',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: ({ events, ...rest }) => rest,
+      // Repair anything bad that was saved by an older version before the UI renders.
+      merge: (persisted: any, current) => ({ ...current, ...persisted, tasks: cleanTasks(persisted?.tasks ?? current.tasks) }),
     },
   ),
 );
