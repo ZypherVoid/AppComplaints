@@ -47,7 +47,9 @@ Deno.serve(async (req) => {
     return Response.json(response.parsed_output, { headers: cors });
   } catch (e) {
     if (e instanceof Anthropic.APIError) {
-      return Response.json({ error: `upstream ${e.status}` }, { status: 502, headers: cors });
+      // Pass Anthropic's reason through (e.g. "credit balance is too low"); it never contains the key.
+      const detail = String((e.error as any)?.error?.message ?? e.message).slice(0, 200);
+      return Response.json({ error: `upstream ${e.status}: ${detail}` }, { status: 502, headers: cors });
     }
     return Response.json({ error: 'bad request' }, { status: 400, headers: cors });
   }
